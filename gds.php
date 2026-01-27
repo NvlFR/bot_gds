@@ -16,11 +16,12 @@ $host = "https://gds-id.sqiva.com";
 $host = "https://gds-id.sqiva.com";
 
 // Argument Parsing for Worker Mode
-$options = getopt("", ["task:", "tab:", "delay:", "email:"]); // Added delay & email
+$options = getopt("", ["task:", "tab:", "delay:", "email:", "chatid:"]); // Added chatid
 $isWorker = isset($options['task']);
 $workerTabId = $options['tab'] ?? 1;
 $workerDelay = $options['delay'] ?? 0;
 $workerEmail = $options['email'] ?? "";
+$workerChatId = $options['chatid'] ?? "";
 
 if ($isWorker) {
     $tab = $workerTabId;
@@ -152,7 +153,7 @@ if (!$isWorker) {
             echo "Launching CMD...\n";
 
             // Spawn Logic with Args
-            $cmdArgs = "--task=$tabNum --tab=$tabNum --delay=$delayInput --email=$emailInput";
+            $cmdArgs = "--task=$tabNum --tab=$tabNum --delay=$delayInput --email=$emailInput --chatid=$chatIdGlobal";
             
             if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
                 // WINDOWS
@@ -192,6 +193,7 @@ if (!$isWorker) {
     // Load Shared Session
     $cookie = @file_get_contents("active_cookie.txt");
     $emPemesanGlobal = $workerEmail; // Use passed email argument
+    $chatIdGlobal = $workerChatId;   // Use passed chatid argument
     // Delay will be used in the spam loop
 }
 
@@ -383,7 +385,7 @@ for($spam = 1; $spam >= 1; $spam++){
                 ];
             }
         }
-        $passengerPayload = http_build_query($pData, '', '&', PHP_QUERY_RFC3986);
+        $passengerPayload = urldecode(http_build_query($pData, '', '&', PHP_QUERY_RFC3986));
     } else {
         // Fallback for Manual Legacy Mode
         $passengerPayload = str_replace(["\r\n", "\r", "\n"], "", $dwasa . $anakk);
@@ -658,7 +660,7 @@ function customUrlEncode($urlString) {
         $parts = explode('=', $pair, 2);
         if (count($parts) === 2) {
             $key = $parts[0];
-            $value = urlencode($parts[1]);
+            $value = rawurlencode($parts[1]);
             $encodedPairs[] = $key . '=' . $value;
         } else {
             $encodedPairs[] = $parts[0];

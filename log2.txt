@@ -1,6 +1,6 @@
-HTTP/1.1 200 OK
+HTTP/1.1 302 Found
 Server: nginx
-Date: Mon, 26 Jan 2026 19:54:32 GMT
+Date: Tue, 27 Jan 2026 14:39:16 GMT
 Content-Type: text/html; charset=UTF-8
 Transfer-Encoding: chunked
 Connection: keep-alive
@@ -8,6 +8,24 @@ Set-Cookie: GDS=5c5eb6aa1961de023b20db2418449bdc; path=/; secure; HttpOnly
 Expires: Thu, 19 Nov 1981 08:52:00 GMT
 Cache-Control: no-store, no-cache, must-revalidate
 Pragma: no-cache
+Location: https://gds-id.sqiva.com/login
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: frame-ancestors 'self';
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 1; mode=block
+Strict-Transport-Security: max-age=31536000
+
+HTTP/1.1 200 OK
+Server: nginx
+Date: Tue, 27 Jan 2026 14:39:16 GMT
+Content-Type: text/html; charset=UTF-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+Set-Cookie: GDS=5c5eb6aa1961de023b20db2418449bdc; path=/; secure; HttpOnly
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Set-Cookie: _csrf=cd8b20a02bf8461fda5c9d172d020a07ad3575f786d567cedad25dabe8aef5f4a%3A2%3A%7Bi%3A0%3Bs%3A5%3A%22_csrf%22%3Bi%3A1%3Bs%3A32%3A%222B6xQ8VOTZ5A59Y4uSI0Vxr5pjP2iGUn%22%3B%7D; path=/; HttpOnly; SameSite=Lax
 X-Frame-Options: SAMEORIGIN
 Content-Security-Policy: frame-ancestors 'self';
 X-Content-Type-Options: nosniff
@@ -17,4 +35,459 @@ Content-Encoding: gzip
 
 
 
-{"errNum":0,"data":[{"ID":"1552","CCY":"IDR","BALANCE":"3195098","TO_OPERATOR_NAME":"KA WISATA"}],"processtime":"0.045"}
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta name="csrf-param" content="_csrf">
+<meta name="csrf-token" content="tkaQGW5CoFrrl85YSBlO3i9_9WGXccZbfM8fOJzn2NCEBKZhP3r2Fb_N-xl9IBfqWiy8UcEJtG4MpU8K9aCNvg==">
+		<link href="/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/normalize.css" rel="stylesheet">
+<link href="/css/bootstrap-datetimepicker.min.css" rel="stylesheet">
+<link href="/css/bootstrap-table.min.css" rel="stylesheet">
+<link href="/css/bootstrap-select.css" rel="stylesheet">
+<link href="/css/font-awesome.min.css" rel="stylesheet">
+<link href="/css/sm-core-css.css" rel="stylesheet">
+<link href="/css/jquery.smartmenus.bootstrap.css" rel="stylesheet">
+<link href="/css/freestyle.css" rel="stylesheet">
+<link href="/css/theme1.css" rel="stylesheet">
+<link href="/fonts/open-sans/opensans.css" rel="stylesheet">
+<link href="/css/typeahead.css" rel="stylesheet">
+<link href="/css/theme-kawisata.css" rel="stylesheet">
+<script src="/assets/a9682e4b/jquery.js"></script>
+<script src="/assets/89e8abde/yii.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+<script src="/js/bootbox.min.js"></script>
+<script src="/js/moment.min.js"></script>
+<script src="/js/bootstrap-datetimepicker.js"></script>
+<script src="/js/bootstrap-table.min.js"></script>
+<script src="/js/bootstrap-select.min.js"></script>
+<script src="/js/bootstrap-maxlength.js"></script>
+<script src="/js/jquery.number.min.js"></script>
+<script src="/js/Chart.bundle.min.js"></script>
+<script src="/js/jquery.smartmenus.min.js"></script>
+<script src="/js/jquery.smartmenus.bootstrap.min.js"></script>
+<script src="/js/freescript.js"></script>
+<script src="/js/script.js"></script>
+<script src="/js/list_menu.js"></script>
+<script src="/js/tinymce.min.js"></script>
+<script src="/js/typeahead.min.js"></script>
+<script src="/js/jquery.ajaxfileupload.js"></script>		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="shortcut icon" href="/images/kawisata-icon.png">
+
+		<title>GDS</title>
+	</head>
+
+	<body class="">
+		
+		
+		<div class="sr-only" style="position:fixed;top:0;left:0;background-color:black;color:white;z-index:9998">
+			Live Version
+		</div>
+	
+		<!-- START WRAPPER -->
+		<div class="wrapper" style="">
+			<!-- START NAVBAR -->
+			<!-- <div class="navbar" style="border-style:none">
+				<div class="container-fluid">
+					<div class="navbar-header">
+						<button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar1" data-parent="#group">
+							<span class="sr-only">Toggle navigation</span>
+							<span class="icon-bar"></span>
+							<span class="icon-bar"></span>
+							<span class="icon-bar"></span>
+						</button>
+					</div>
+					<div class="" id="navbar1">
+						<ul class="nav navbar-nav navbar-right" id="main-menu">
+							<li class="dropdown">
+								<a class="dropdown-toggle" data-toggle="dropdown" href="#">
+									<i class="fa fa-globe"></i> en <span class="caret"></span>
+								</a>
+								<ul class="dropdown-menu">
+									<li><a href="?lang=en">English (US)</a></li>
+									<li><a href="?lang=id">Bahasa</a></li>
+								</ul>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div> -->
+			<!-- END NAVBAR -->
+
+			<!-- START CONTENT -->
+			<div class="content" style="">
+				<div class="container">
+	<div style="padding-bottom:40px">&nbsp;</div>
+
+	<div class="row">
+			</div>
+
+	<div><br/></div>
+	<div class="row">
+		<div class="col-md-4 col-md-offset-4 login-panel">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<h3 class="panel-title">Login</h3>
+				</div>
+				<div class="panel-body">
+					<div class="form-group has-feedback">
+						<span class="form-control-feedback">
+							<i class="fa fa-user"></i>
+						</span>
+						<input type="text" id="inputUsername" class="form-control login" placeholder="Username" autofocus="">
+					</div>
+					<div class="form-group has-feedback">
+						<span class="form-control-feedback">
+							<i class="fa fa-lock"></i>
+						</span>
+						<input type="password" id="inputPassword" class="form-control login" placeholder="Password">
+					</div>
+					<div class="">
+						<a class="pull-right" style="color: teal; font-weight: bold; font-size: 14px" href="/login/forgot-password"> Forgot password ?</a>
+						<br/><br/>
+					</div>
+					<div class="">
+						<button class="btn btn-block btn-md btn-success" id="btnLogin" href="/site/tables">
+							LOGIN						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!--- OTP -->
+	<div class="modal fade " id="otpModal" tabindex="-2" role="dialog" aria-labelledby="otpModalLabel" aria-hidden="true">
+		<div class="modal-dialog ">
+			<div class="panel panel-danger">
+				<div class="modal-content" style="width:660px">
+					<div class="modal-header modal-header-danger">
+					<button type="button" id="hideButtonOtp" class="close hideButton" >&times;</button>
+					<h4 class="modal-title" id="myModal_title-1">OTP Authentication</h4>
+					</div>
+					<div class="modal-body">
+						<!-- OTP input field -->
+						<div class="form-group has-feedback">
+							<input type="text" id="inputOtp" class="form-control login numeric" placeholder="OTP Code" maxlength="6" autofocus="">
+							<input type="button" id="resendOtp" class="btn btn-link p-0 m-0" onclick="resendOtp()" value="Get New Code" disabled>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<input type="button" id="hideButtonOtp2" class="btn btn-danger no_border_radius hideButton" value="Batal">
+						<input type="button" class="btn btn-warning no_border_radius" onclick="verifyOtp()" value="Submit"/>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+	$(function()
+	{
+		$('#btnLogin').click(login);
+		$('#inputUsername, #inputPassword').on('keypress', function(e)
+		{
+			if (e.keyCode == 13)
+			{
+				login();
+			}
+		});
+
+		$('#hideButtonOtp').click(function()
+		{
+			hideOtpModal();
+		});
+
+		$('#hideButtonOtp2').click(function()
+		{
+			hideOtpModal();
+		});
+
+		$('#hideButtonUser').click(function()
+		{
+			hideUserModal();
+		});
+
+		$('#hideButtonUser2').click(function()
+		{
+			hideUserModal();
+		});
+
+		$('.numeric').on('input', function (event) 
+		{ 
+			this.value = this.value.replace(/[^0-9]/g, '');
+		});
+	});
+
+	function login()
+	{
+		$.ajax({
+			type     : 'post',
+			dataType : 'json',
+			url      : '/login/login',
+			data     : {
+				username : $('#inputUsername').val(),
+				password : $('#inputPassword').val()
+			},
+			success  : function(result) 
+			{
+				if (result.errNum == 0)
+				{
+					if (result.message)
+					{
+						$.alert({
+							text : result.message
+						});
+					}
+
+					window.location.replace("/dashboard");
+				}
+				else if (result.errNum == 1)
+				{
+					$.showError(result.errStr);
+
+					if (result.errStr.username)
+					{
+						$('#inputUsername').focus();
+					}
+					else if (result.errStr.password)
+					{
+						$('#inputPassword').focus();
+					}
+				}
+				else if (result.errNum == 999)
+				{
+					showOtpModal();
+					$.showError(result.errStr);
+				}
+				else
+				{
+					$.alert({
+						text    : result.errStr,
+						onClose : function()
+						{
+							$('#inputPassword').focus();
+						}
+					});
+				}
+			}
+		});
+	}
+
+	function verifyOtp()
+	{
+		$.ajax({
+			type		: 'POST',
+			url			: '/login/check-otp',
+			data		: {
+				username	: $('#inputUsername').val(),
+				password 	: $('#inputPassword').val(),
+				otp			: $('#inputOtp').val()
+			},
+			dataType	: 'json',
+			success		: function(result)
+			{
+				if (result.errNum == 0)
+				{
+					if (result.message)
+					{
+						$.alert({
+							text : result.message
+						});
+					}
+
+					window.location.replace("/dashboard");
+				}
+				else if (result.errNum == 1)
+				{
+					$.showError(result.errStr);
+
+					if (result.errStr.username)
+					{
+						$('#inputUsername').focus();
+					}
+					else if (result.errStr.password)
+					{
+						$('#inputPassword').focus();
+					}
+					else if (result.errStr.codeOtp)
+					{
+						$('#inputOtp').focus();
+					}
+				}
+				else
+				{
+					$.alert({
+						text    : result.errStr,
+						onClose : function()
+						{
+							$('#inputPassword').focus();
+						}
+					});
+				}
+			}
+		});
+	}
+
+	function resendOtp()
+	{
+		$.ajax({
+			type		: 'POST',
+			url			: '/login/resend-otp',
+			data		: {
+				username	: $('#inputUsername').val(),
+				password 	: $('#inputPassword').val(),
+				otp			: $('#inputOtp').val()
+			},
+			dataType	: 'json',
+			success		: function(result)
+			{
+				if (result.errNum == 0)
+					{
+					$.showError(result.errStr);
+
+						// Set resend otp code text disabled
+
+					let countdown = 80; // Set the countdown to 60 seconds
+						const button = document.getElementById("resendOtp");
+
+						// Update the button's value every second
+						const timer = setInterval(function() 
+						{
+							document.getElementById("resendOtp").disabled = true;
+							button.value = `Get New Code (${countdown})`; // Update button text with remaining time
+							countdown--; // Decrease the countdown
+
+							// When countdown reaches 0, enable the button and stop the timer
+							if (countdown < 0) 
+							{
+								button.disabled = false;  // Enable the button
+								button.value = "Get New Code";  // Change button text
+								document.getElementById("resendOtp").disabled = false;
+								clearInterval(timer);  // Stop the countdown
+							}
+						}, 1000);
+					}
+				else if (result.errNum == 1)
+				{
+					$.showError(result.errStr);
+
+					if (result.errStr.username)
+					{
+						$('#inputUsername').focus();
+					}
+					else if (result.errStr.password)
+					{
+						$('#inputPassword').focus();
+					}
+				}
+				else if (result.errNum == 999)
+				{
+					showOtpModal();
+
+					if (result.message)
+					{
+						$.alert({
+							text : result.message
+						});
+					}
+				}
+				else
+				{
+					$.alert({
+						text    : result.errStr,
+						onClose : function()
+						{
+							$('#inputPassword').focus();
+						}
+					});
+				}
+			}
+		});
+	}
+
+	function showOtpModal()
+	{
+		let countdown = 80; // Set the countdown to 60 seconds
+		const button = document.getElementById("resendOtp");
+
+		// Update the button's value every second
+		const timer = setInterval(function() 
+		{
+			button.value = `Get New Code (${countdown})`; // Update button text with remaining time
+			countdown--; // Decrease the countdown
+
+			// When countdown reaches 0, enable the button and stop the timer
+			if (countdown < 0) 
+			{
+				button.disabled = false;  // Enable the button
+				button.value = "Get New Code";  // Change button text
+				document.getElementById("resendOtp").disabled = false;
+				clearInterval(timer);  // Stop the countdown
+			}
+		}, 1000);
+
+		var modal = document.getElementById('otpModal');
+		modal.style.display = 'block'; // Make the modal visible
+		modal.classList.add('in'); // Add the 'in' class to make it visible (for the fade effect)
+		modal.setAttribute('aria-hidden', 'false'); // Update ARIA attribute for accessibility
+	
+		$('#inputUsername').prop('disabled', true);
+		$('#inputPassword').prop('disabled', true);
+		$('#btnLogin').prop('disabled', true);
+	}
+
+	function hideOtpModal()
+	{
+		var modal = document.getElementById('otpModal');
+		modal.style.display = 'none'; // Make the modal visible
+		modal.classList.add('in'); // Add the 'in' class to make it visible (for the fade effect)
+		modal.setAttribute('aria-hidden', 'true'); // Update ARIA attribute for accessibility
+
+		document.getElementById("resendOtp").value = "Get New Code";  // Change button text
+
+		$('#inputOtp').val('');
+		$('#inputUsername').prop('disabled', false);
+		$('#inputPassword').prop('disabled', false);
+		$('#btnLogin').prop('disabled', false);
+	}
+</script>
+			</div>
+			<!-- END CONTENT -->
+
+			<!-- START FOOTER -->
+			<div class="footer">
+				<div class="container-fluid">
+					<h6 class="">
+						<p>
+							&copy; 2017 - 2026							
+            PT. Kereta Api Pariwisata
+            							<span class="pull-right">
+								<span class="" id="_time_"></span> s
+							</span>
+						</p>
+					</h6>
+				</div>
+			</div>
+			<!-- END FOOTER -->
+
+		</div>
+		<!-- END WRAPPER -->
+
+		<!-- layout script -->
+		<script type="text/javascript">
+			$(window).on('load', function()
+			{
+
+			});
+			$(document).ready(function()
+			{
+				$('#_time_').html('0.002');
+			})
+		</script>
+		<!--  -->
+
+			</body>
+</html>

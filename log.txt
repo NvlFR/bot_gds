@@ -1,20 +1,19 @@
-HTTP/1.1 200 OK
+HTTP/1.1 302 Found
 Server: nginx
-Date: Mon, 26 Jan 2026 18:55:14 GMT
+Date: Tue, 27 Jan 2026 14:39:24 GMT
 Content-Type: text/html; charset=UTF-8
 Transfer-Encoding: chunked
 Connection: keep-alive
+Set-Cookie: GDS=9dd7b219814fe6072b1e6170e21b5b76; path=/; secure; HttpOnly
 Expires: Thu, 19 Nov 1981 08:52:00 GMT
 Cache-Control: no-store, no-cache, must-revalidate
 Pragma: no-cache
-Set-Cookie: GDS=5c5eb6aa1961de023b20db2418449bdc; path=/; secure; HttpOnly
+X-Redirect: https://gds-id.sqiva.com/login
 X-Frame-Options: SAMEORIGIN
 Content-Security-Policy: frame-ancestors 'self';
 X-Content-Type-Options: nosniff
 X-XSS-Protection: 1; mode=block
 Strict-Transport-Security: max-age=31536000
-Content-Encoding: gzip
 
 
 
-{"errNum":0,"errStr":"","message":"Your password will expired in 4 days, please renew your password","processtime":"0.040"}
