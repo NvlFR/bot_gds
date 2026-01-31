@@ -1,0 +1,54 @@
+========================================================================
+                     PANDUAN PENGGUNAAN BOT GDS V2
+========================================================================
+
+PERSYARATAN:
+1. Pastikan PHP sudah terinstall di komputer.
+2. Koneksi internet stabil.
+
+CARA MENJALANKAN:
+- Windows: Double klik file "gdsSpam.bat" (atau buka CMD, ketik: php gds.php)
+- Linux/Mac: Buka terminal, ketik: php gds.php
+
+------------------------------------------------------------------------
+FITUR BARU & CARA PAKAI
+------------------------------------------------------------------------
+
+1. AKUN MANAGER (Multi-Account)
+   Saat pertama kali dibuka, bot akan meminta Anda memilih akun.
+   - Pilih "Tambah Akun Baru" untuk mendaftarkan akun GDS Anda.
+   - [PENTING] Untuk akun input pertama, Anda wajib mengisi Data Lengkap 
+     (Username, Password, Email Spam, ChatID Telegram).
+   - Untuk akun kedua dan seterusnya, Anda CUKUP input Username & Password.
+     (Email & ChatID akan otomatis menyamakan dengan akun pertama).
+   - Pilih menu "Reset Semua Akun" jika ingin menghapus semua data login.
+
+2. MENU UTAMA
+   Setelah login berhasil, Anda akan masuk ke Menu Utama:
+   [1] Jalankan Bot (Single Tab)
+       - Menjalankan bot hanya 1 tab di jendela ini.
+   
+   [2] Multi-Tab Manager (PARALEL)
+       - Bot akan menanyakan jumlah tab yang ingin dibuka (misal: 3).
+       - Otomatis akan terbuka 3 Jendela CMD baru.
+       - Silakan setting rute/kereta berbeda di masing-masing jendela tersebut.
+       - Semua tab berjalan bersamaan (paralel) menggunakan akun yang sama.
+
+   [3] Konfigurasi Akun
+       - Menu untuk mengubah Password akun GDS, Email Spam, atau ChatID Telegram 
+         pada akun yang sedang aktif.
+
+   [4] Logout
+       - Keluar dari akun saat ini dan kembali ke menu pemilihan akun.
+
+------------------------------------------------------------------------
+TIPS PENGGUNAAN
+------------------------------------------------------------------------
+- Saat mengisi "Jeda Spam", gunakan angka dalam DETIK (misal: 1 atau 2).
+- Jika ada file "task_X.json", bot akan menawarkan untuk meload konfigurasi 
+  terakhir (agar tidak perlu ketik ulang data penumpang).
+- Pastikan tidak menutup jendela Utama (Manager) saat Multi-Tab berjalan.
+
+========================================================================
+Created by Developer - 2026
+========================================================================

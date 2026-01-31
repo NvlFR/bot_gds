@@ -38,6 +38,97 @@ include "includer.php";
 // Account Management Logic
 $accountsFile = "accounts.json";
 
+function get_input($prompt, $type = 'text', $required = true, $min = null, $max = null, $regex = null, $lookupData = null) {
+    global $Merah, $Putih, $Kuning, $Hijau;
+    while (true) {
+        echo "{$Putih}$prompt";
+        $input = trim(fgets(STDIN));
+
+        if ($required && $input === '') {
+            echo "{$Merah}Input tidak boleh kosong!{$Putih}\n";
+            continue;
+        }
+        
+        if ($input === '' && !$required) return '';
+
+        if ($regex) {
+            if (!preg_match($regex, $input)) {
+                 echo "{$Merah}Format input salah!{$Putih}\n";
+                 continue;
+            }
+        }
+
+        if ($type === 'number') {
+            if (!is_numeric($input)) {
+                echo "{$Merah}Input harus berupa angka!{$Putih}\n";
+                continue;
+            }
+            if ($min !== null && $input < $min) {
+                 echo "{$Merah}Nilai minimal adalah $min!{$Putih}\n";
+                 continue;
+            }
+            if ($max !== null && $input > $max) {
+                 echo "{$Merah}Nilai maksimal adalah $max!{$Putih}\n";
+                 continue;
+            }
+        } elseif ($type === 'email') {
+            if (!filter_var($input, FILTER_VALIDATE_EMAIL)) {
+                echo "{$Merah}Format email tidak valid!{$Putih}\n";
+                continue;
+            }
+        } elseif ($type === 'date') {
+            if (!preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $input)) {
+                 echo "{$Merah}Format tanggal salah! Gunakan DD/MM/YYYY (Contoh: 28/01/2026){$Putih}\n";
+                 continue;
+            }
+            // Check if date is in the past
+            $inputDate = DateTime::createFromFormat('d/m/Y', $input);
+            $today = new DateTime('today'); // midnight today
+            if ($inputDate < $today) {
+                echo "{$Merah}Tanggal tidak boleh kurang dari hari ini! ({$today->format('d/m/Y')}){$Putih}\n";
+                continue;
+            }
+        } elseif ($type === 'alpha_space') {
+             if (!preg_match('/^[a-zA-Z\s]+$/', $input)) {
+                 echo "{$Merah}Input hanya boleh huruf dan spasi!{$Putih}\n";
+                 continue;
+             }
+        } elseif ($type === 'nik') {
+             if (!preg_match('/^\d{16}$/', $input)) {
+                 echo "{$Merah}NIK harus 16 digit angka!{$Putih}\n";
+                 continue;
+             }
+        } elseif ($type === 'station') {
+             if (!preg_match('/^[A-Z]+$/', strtoupper($input))) {
+                 echo "{$Merah}Kode Stasiun hanya boleh HURUF (Contoh: GMR, SGU, YK)!{$Putih}\n";
+                 continue;
+             }
+        } elseif ($type === 'station_lookup') {
+             $found = false;
+             $inputUpper = strtoupper($input);
+             // Assume $lookupData is $stasiunlist (array of objects/arrays)
+             // We need to search by station_code
+             foreach ($lookupData as $st) {
+                 if ($st['station_code'] === $inputUpper) {
+                     echo "{$Hijau}Ditemukan: {$st['station_name']} ({$st['station_code']}){$Putih}\n";
+                     $found = true;
+                     return $inputUpper; // Return normalized Upper Case Code
+                 }
+             }
+             if (!$found) {
+                 echo "{$Merah}Kode Stasiun '$inputUpper' tidak ditemukan dalam database! Cek list diatas.{$Putih}\n";
+                 continue;
+             }
+        } elseif ($type === 'confirm') {
+             if (strtolower($input) !== 'y' && strtolower($input) !== 'n') {
+                 continue;
+             }
+        }
+
+        return $input;
+    }
+}
+
 function loadAccounts() {
     global $accountsFile;
     if (!file_exists($accountsFile)) return [];
@@ -72,8 +163,7 @@ if (!$isWorker) {
         
         if ($pilih == $resetIdx) {
             echo "\n{$Merah}=== KONFIRMASI RESET ==={$Putih}\n";
-            echo "Apakah anda yakin ingin menghapus SEMUA akun? (y/n): ";
-            $confirm = trim(fgets(STDIN));
+            $confirm = get_input("Apakah anda yakin ingin menghapus SEMUA akun? (y/n): ", "confirm");
             if (strtolower($confirm) == 'y') {
                 $accounts = [];
                 saveAccounts($accounts);
@@ -84,11 +174,10 @@ if (!$isWorker) {
         } elseif ($pilih == $newIdx) {
             // Add New Account
             echo "\n{$Ungu}=== TAMBAH AKUN BARU ==={$Putih}\n";
-            $u = readline("Username (GDS): ");
-            $p = readline("Password (GDS): ");
-            // ChatID is only asked for the first account usually, but let's just ask if missing
-            $c = readline("ChatID Telegram: ");
-            $e = readline("Email (Default): "); // Optional fallback
+            $u = get_input("Username (GDS): ");
+            $p = get_input("Password (GDS): ");
+            $c = get_input("ChatID Telegram: ");
+            $e = get_input("Email (Default): ", "email", false); // Optional fallback
             
             $accounts[] = [ 'username' => $u, 'password' => $p, 'email' => $e, 'chatId' => $c ];
             saveAccounts($accounts);
@@ -142,13 +231,10 @@ if (!$isWorker) {
             // Add New Tab
             echo "\n";
             $nextTask = 1; // Auto-increment or ask? Client example says "nomor tab: 1"
-            // Find next available task ID just in case, or just ask user
-            echo "Nomor Tab: ";
-            $tabNum = trim(fgets(STDIN));
-            echo "Jeda Spam (detik): ";
-            $delayInput = trim(fgets(STDIN));
-            echo "Email Spam: ";
-            $emailInput = trim(fgets(STDIN));
+            
+            $tabNum = get_input("Nomor Tab: ", "number");
+            $delayInput = get_input("Jeda Spam (detik): ", "number");
+            $emailInput = get_input("Email Spam: ", "email");
             
             echo "Launching CMD...\n";
 
@@ -232,31 +318,50 @@ foreach($stasiunlist as $mer => $station){
 }
 
 //bagian untuk menampilkan jadwal
-echo "\n{$Putih}Stasiun keberangkatan :: $Kuning";
-$stKeberangkatan = strtoupper(trim(fgets(STDIN)));
-echo "{$Putih}Stasiun tujuan        :: $Kuning";
-$stTujuan = strtoupper(trim(fgets(STDIN)));
+echo "\n";
+echo "\n";
+// Validate Station Codes (Lookup from List)
+$stKeberangkatan = get_input("Stasiun keberangkatan (Code): ", "station_lookup", true, null, null, null, $stasiunlist);
+$stTujuan = get_input("Stasiun tujuan (Code): ", "station_lookup", true, null, null, null, $stasiunlist);
 
-echo "\n{$Putih}Tanggal $Merah({$Putih}29/09/2024$Merah)$Putih  ::$Kuning ";
-$tgKeberangkatan = trim(fgets(STDIN));
-$tgKeberangkatan = str_replace("-","/",$tgKeberangkatan);
-echo "{$Putih}Jumlah Dewasa         ::$Kuning ";
-$jmDewasa = trim(fgets(STDIN));
-echo "{$Putih}Jumlah Anak           :: $Kuning";
-$jmAnak = trim(fgets(STDIN));
+// Helper to find name by code
+$fn = function($code) use ($stasiunlist) {
+    foreach($stasiunlist as $s) if($s['station_code'] == $code) return $s['station_name'];
+    return $code;
+};
+echo "{$Ungu}Rute: {$fn($stKeberangkatan)} -> {$fn($stTujuan)}{$Putih}\n";
+
+echo "\n";
+$tgKeberangkatan = get_input("Tanggal (DD/MM/YYYY) (Contoh: 28/01/2026): ", "date");
+$tgKeberangkatan = str_replace("-","/",$tgKeberangkatan); // Just in case, though validator forces slash
+
+
+$jmDewasa = get_input("Jumlah Dewasa: ", "number", true, 1); // Min 1 required
+$jmAnak = get_input("Jumlah Anak: ", "number", false, 0); // Min 0
+
 if (isset($workerDelay) && $workerDelay > 0) {
     echo "{$Putih}Jeda Spam (detik)       :: $Kuning$workerDelay\n";
     $delay = $workerDelay;
 } else {
-    echo "{$Putih}Jeda Spam (detik)       :: $Kuning";
-    $delay = trim(fgets(STDIN));
+    $delay = get_input("Jeda Spam (detik): ", "number");
     if(!$delay) $delay = 0;
 }
 echo "\n";
 
 $search = carikereta($stKeberangkatan,$stTujuan,$tgKeberangkatan,$jmDewasa,$jmAnak);
 
+// Fix foreach null crash
+if (!$search) {
+    echo "{$Merah}Pencarian gagal atau tidak ada jadwal. Kembali ke menu...{$Putih}\n";
+    // goto start_spam; // No, maybe exit or retry? 
+    // Since in manual config flow, let's just exit or ask to retry.
+    // For simplicity in this linear script, let's exit or goto manual_config to retry
+    goto manual_config; 
+}
+
 foreach($search as $no => $json){
+    // ... loop code
+
 	$berangkat = $json['DEP_DATETIME'];$sampai = $json['ARV_DATETIME'];$kereta = $json['TRANSPORTER_NAME'];$kelas = $json['CLASS'] . " " . $json['SUBCLASS'];;$harga = $json['ADULT_FARE'];	$avail = $json['AVB'];
 	$ORG = $json['ORG'];$DES = $json['DES'];$VENDOR = $json['VENDOR'];$TRANSPORTER_ID = $json['TRANSPORTER_ID'];$DEP_DATETIME = $json['DEP_DATETIME'];$ARV_DATETIME = $json['ARV_DATETIME'];
 	$DEP_DATE = $json['DEP_DATE'];$ARV_DATE = $json['ARV_DATE'];$CLASS = $json['CLASS'];$TRANSPORTER_NO = $json['TRANSPORTER_NO'];$TRANSPORTER_NAME = $json['TRANSPORTER_NAME'];$SUBCLASS = $json['SUBCLASS'];
@@ -313,10 +418,9 @@ echo "\n";
 
 $passengers = [];
 for($dws = 0; $dws < $jmDewasa; $dws++){
-	echo "{$Putih}Nama Penumpang $dws    ::$Kuning ";
-	$nmPenumpangd = trim(fgets(STDIN));
-	echo "{$Putih}NIK Penumpang $dws     ::$Kuning ";
-	$nikPenumpangd = trim(fgets(STDIN));
+    $num = $dws + 1;
+	$nmPenumpangd = get_input("Nama Penumpang Dewasa $num: ", "alpha_space");
+	$nikPenumpangd = get_input("NIK Penumpang Dewasa $num: ", "nik"); // Strict 16 digits
 	echo "\n";
     $passengers['adult'][] = ['name' => $nmPenumpangd, 'identity' => $nikPenumpangd]; // Save for JSON
 
@@ -326,10 +430,9 @@ for($dws = 0; $dws < $jmDewasa; $dws++){
 }
 if($jmAnak > 0){
 	for($ank = 0; $ank < $jmAnak; $ank++){
-		echo "{$Putih}Nama Anak $dws         ::$Kuning ";
-		$nmPenumpanga = trim(fgets(STDIN));
-		echo "{$Putih}NIK Anak $dws          ::$Kuning ";
-		$nikPenumpanga = trim(fgets(STDIN));
+        $num = $ank + 1;
+		$nmPenumpanga = get_input("Nama Anak $num: ", "alpha_space");
+		$nikPenumpanga = get_input("NIK Anak $num: ", "nik");
 		echo "\n";
         $passengers['infant'][] = ['name' => $nmPenumpanga, 'identity' => $nikPenumpanga]; // Save for JSON
 
@@ -510,7 +613,7 @@ function signin($username,$password, $retry = 0){
 	
 	if(isset($parsedBody['errNum']) && $parsedBody['errNum'] == 999) {
 		echo "{$Kuning}OTP Diperlukan! Cek email/HP anda.{$Putih}\n";
-		$otpCode = readline("Masukkan Kode OTP: ");
+		$otpCode = get_input("Masukkan Kode OTP: ", "number");
 		
 		// Use the cookie from the first response for the OTP request
 		$reqOtp = Fungsi::curl(headers(true, $cookie, $csrfToken),"$host/login/check-otp",false,"username=$username&password=$password&otp=$otpCode");
@@ -634,8 +737,8 @@ function carikereta($stKeberangkatan,$stTujuan,$tgKeberangkatan,$jmDewasa,$jmAna
 	$json = Fungsi::parse($request);
 	$errortest = $json['errStr'];
 	if($errortest != null){
-		echo "{$Putih}Error :$Merah $errortest";
-		exit;
+		echo "{$Putih}Error :$Merah $errortest\n";
+		return null;
 	}
 	return $json['schedule'];
 }

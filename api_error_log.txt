@@ -1,1 +1,1 @@
-{"errNum":1,"errStr":{"org":["Origin cannot be blank."],"des":["Destination cannot be blank."],"depDate":["Departure Date cannot be blank."],"adultQuantity":["Adult Quantity cannot be blank."],"infantQuantity":["Infant Quantity cannot be blank."]},"processtime":"0.045"}
+{"errNum":1,"errStr":{"org":[" Origin format must be alphabet only!"],"des":[" Destination format must be alphabet only!"],"adultQuantity":["Adult Quantity must be no less than 1."]},"processtime":"0.039"}
