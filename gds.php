@@ -16,12 +16,13 @@ $host = "https://gds-id.sqiva.com";
 $host = "https://gds-id.sqiva.com";
 
 // Argument Parsing for Worker Mode
-$options = getopt("", ["task:", "tab:", "delay:", "email:", "chatid:"]); // Added chatid
+$options = getopt("", ["task:", "tab:", "delay:", "email:", "chatid:", "username:"]); // Added username
 $isWorker = isset($options['task']);
 $workerTabId = $options['tab'] ?? 1;
 $workerDelay = $options['delay'] ?? 0;
 $workerEmail = $options['email'] ?? "";
 $workerChatId = $options['chatid'] ?? "";
+$workerUsername = $options['username'] ?? "";
 
 if ($isWorker) {
     $tab = $workerTabId;
@@ -195,8 +196,7 @@ if (!$isWorker) {
             
             // Cookie Setup
             $cookieFile = "cookie_" . md5($username);
-            $activeCookieFile = "active_cookie.txt"; 
-
+            
             // Login Check
             $cookie = @file_get_contents($cookieFile);
             $session = getBalance($cookie) ?? '';
@@ -207,10 +207,8 @@ if (!$isWorker) {
                 $cookie = $login['cookie'];
                 if (!$cookie) { echo "{$Merah}Login Gagal.{$Putih}\n"; continue; } // Retry loop
                 file_put_contents($cookieFile, $cookie);
-                file_put_contents($activeCookieFile, $cookie);
             } else {
                 echo "{$Hijau}Login berhasil menggunakan sesi tersimpan!{$Putih}\n";
-                file_put_contents($activeCookieFile, $cookie);
             }
             break; // Exit Account Loop -> Go to Master Menu
         }
@@ -239,7 +237,7 @@ if (!$isWorker) {
             echo "Launching CMD...\n";
 
             // Spawn Logic with Args
-            $cmdArgs = "--task=$tabNum --tab=$tabNum --delay=$delayInput --email=$emailInput --chatid=$chatIdGlobal";
+            $cmdArgs = "--task=$tabNum --tab=$tabNum --delay=$delayInput --email=$emailInput --chatid=$chatIdGlobal --username=$username";
             
             if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
                 // WINDOWS
@@ -264,7 +262,9 @@ if (!$isWorker) {
             echo "Logout...\n";
             // Check if user wants to switch account or exit? Client says "Logout"
             // Usually means back to Account Manager
-            unlink("active_cookie.txt");
+            if (isset($cookieFile) && file_exists($cookieFile)) {
+                unlink($cookieFile);
+            }
             // Recursive recall of script? Or just break outer loop? 
             // Since we are in a script, 'exit' ends specific process. 
             // To go back to Account Manager, we can wrap everything in a big loop or just exit and ask user to re-run.
@@ -276,8 +276,19 @@ if (!$isWorker) {
     }
 } else {
     // --- WORKER MODE SETUP ---
-    // Load Shared Session
-    $cookie = @file_get_contents("active_cookie.txt");
+    // Load Specific Session
+    if (!$workerUsername) {
+        echo "{$Merah}Error: Worker started without username!{$Putih}\n";
+        exit;
+    }
+    $cookieFile = "cookie_" . md5($workerUsername);
+    $cookie = @file_get_contents($cookieFile);
+
+    if (!$cookie) {
+        echo "{$Merah}Error: Session cookie not found for user $workerUsername!{$Putih}\n";
+        exit; 
+    }
+
     $emPemesanGlobal = $workerEmail; // Use passed email argument
     $chatIdGlobal = $workerChatId;   // Use passed chatid argument
     // Delay will be used in the spam loop
@@ -536,19 +547,42 @@ for($spam = 1; $spam >= 1; $spam++){
 		$pem = Fungsi::explo('[name]=','&data',$dwasa);
 		$nik = Fungsi::explo('[identity]=','&data',$dwasa);
 
+
 		$waktu_sekarang = strtotime('+30 minutes');
 		$waktu_format = date('d F \p\u\k\u\l H:i', $waktu_sekarang);
 
+        // Reconstruct Passenger List for Telegram
+        $passengerList = "";
+        if (isset($passengers['adult'])) {
+            foreach ($passengers['adult'] as $p) {
+                $passengerList .= " - " . $p['identity'] . " | " . $p['name'] . "\n";
+            }
+        }
+        if (isset($passengers['infant'])) {
+            foreach ($passengers['infant'] as $p) {
+                $passengerList .= " - " . $p['identity'] . " | " . $p['name'] . " (Infant)\n";
+            }
+        }
+
+        // V4 Notification Format
+        $pesan = "NOTIFIKASI WORKER $tab\n" .
+                 "GDS CODE: $workerUsername\n" .
+                 "kode booking: $bookingcode\n" .
+                 "Kereta: $kr\n" .
+                 "Berangkat: $br\n" .
+                 "Sampai: $pl\n" .
+                 "Harga per tiket: $ADULT_FARE\n" .
+                 "Trip: $asl-$tju\n" .
+                 "Passengers:\n" .
+                 $passengerList . "\n" .
+                 "Expired: $waktu_format";
 
 		echo $Putih."[".date("H:i:s")."] Booking Success\n";
 		echo "[".date("H:i:s")."] Booking Code : $Hijau$bookingcode\n\n";
 		echo "{$Putih}Kereta       : $Kuning$kr\n";
 		echo "{$Putih}Pemesan      : $Kuning$nmPemesan\n\n";
-		echo "{$Putih}Pemumpang    : $Kuning$pem\n";
-		echo "{$Putih}NIK          : $Kuning$nik\n";
-
-		$pesan = "NOTIFIKASI BOT GDSID\n\nkode booking: $bookingcode\n\n\nPemesan: $nmPemesan\nEmail: $emPemesan\n\n\nKereta: $kr\nBerangkat: $br\nSampai: $pl\nHarga per tiket: $ADULT_FARE\n\n\ndari $asl ke $tju\n\n\npemumpang: $pem\nNIk: $nik\n\nExpired: $waktu_format";
-		// sendMessageToTelegram(file_get_contents("chatId_{$tab}"),$pesan); // Legacy
+		echo "{$Putih}Passengers   : \n$Kuning$passengerList\n";
+		
         sendMessageToTelegram($chatIdGlobal ?? '', $pesan); // Use account's chatId
 		break;
 	}else{
@@ -689,26 +723,13 @@ function carikereta($stKeberangkatan,$stTujuan,$tgKeberangkatan,$jmDewasa,$jmAna
 
     // CRITICAL FIX: Distinguish between Valid Error (errNum=1) and Session Failure
     if (!$parsedData) {
-        // Response is NOT JSON (e.g. HTML 500 error, Empty, or 302 Redirect)
         echo "{$Putih}[API ERROR] Response Raw/Null (Non-JSON).{$Putih}\n";
-        echo "Raw: " . substr($request, 0, 100) . "...\n";
-        
-        // Only reset session if it looks like a severe Auth failure (redirect to login)
-        if (strpos($request, 'login') !== false || empty($request)) {
-             echo "{$Kuning}Sesi invalid (Redirect/Empty). Resetting...{$Putih}\n";
-             array_map('unlink', glob("cookie_*"));
-             unlink("active_cookie.txt");
-             echo "{$Hijau}Sesi direset. Restart bot.{$Putih}\n";
-             exit;
-        }
         return null;
     }
 
     // Check for Logic Errors (e.g. Empty Params)
     if (isset($parsedData['errNum']) && $parsedData['errNum'] != 0) {
         echo "{$Merah}Gagal Cari Kereta: " . json_encode($parsedData['errStr']) . "{$Putih}\n";
-        // Do NOT delete session here, it's just a validation error!
-        file_put_contents("api_error_log.txt", $request);
         return null;
     }
 
