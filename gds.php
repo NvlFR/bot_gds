@@ -147,6 +147,7 @@ if (!$isWorker) {
     $activeAccount = null;
 
     // 1. ACCOUNT MANAGER LOOP
+    while(true){ // Outer Wrapper Loop to allow returning to Account Manager
     while (true) {
         echo "\n{$Ungu}=== ACCOUNT MANAGER ==={$Putih}\n";
         echo "Pilih Akun:\n";
@@ -168,8 +169,13 @@ if (!$isWorker) {
             if (strtolower($confirm) == 'y') {
                 $accounts = [];
                 saveAccounts($accounts);
-                array_map('unlink', glob("cookie_*")); 
-                echo "{$Hijau}Semua akun & sesi berhasil dihapus.{$Putih}\n";
+                // Logout all sessions on server
+                foreach (glob("cookie_*") as $cf) {
+                    $c = file_get_contents($cf);
+                    if ($c) signout($c); // Fire and forget
+                    unlink($cf);
+                }
+                echo "{$Hijau}Semua akun & sesi berhasil dihapus (Logot Server + Local).{$Putih}\n";
             }
             continue;
         } elseif ($pilih == $newIdx) {
@@ -202,7 +208,11 @@ if (!$isWorker) {
             $session = getBalance($cookie) ?? '';
             
             if ($session == null) {
-                echo "{$Kuning}Sesi kadaluarsa atau belum login. Mencoba login...{$Putih}\n";
+                echo "{$Kuning}Sesi kadaluarsa/invalid. Membersihkan sesi lama...{$Putih}\n";
+                // CRITICAL FIX: Logout the OLD cookie if it exists to prevent 'Account Stuck' (333)
+                if ($cookie) signout($cookie); 
+                
+                echo "{$Kuning}Mencoba login baru...{$Putih}\n";
                 $login = Fungsi::parse(signin($username, $password));
                 $cookie = $login['cookie'];
                 if (!$cookie) { echo "{$Merah}Login Gagal.{$Putih}\n"; continue; } // Retry loop
@@ -256,24 +266,27 @@ if (!$isWorker) {
                 }
             }
             // Loop back to menu
-
         } elseif ($pilihMenu == 2) {
             // Logout
             echo "Logout...\n";
             // Check if user wants to switch account or exit? Client says "Logout"
             // Usually means back to Account Manager
             if (isset($cookieFile) && file_exists($cookieFile)) {
-                unlink($cookieFile);
+                $c = file_get_contents($cookieFile);
+                if ($c) signout($c); // Server logout
+                unlink($cookieFile); // Local delete
             }
             // Recursive recall of script? Or just break outer loop? 
             // Since we are in a script, 'exit' ends specific process. 
             // To go back to Account Manager, we can wrap everything in a big loop or just exit and ask user to re-run.
             // Client requirement: "2. Logout" -> Back to Account Select?
             // Let's just exit for now, simpler.
-            echo "{$Hijau}Berhasil Logout. Silakan jalankan script lagi.{$Putih}\n";
-            exit;
+            echo "{$Hijau}Berhasil Logout{$Putih}\n";
+            sleep(1);
+            break; // Break Master Menu Loop -> Go to Outer Wrapper -> Restart Account Manager
         }
     }
+    } // End Outer Wrapper Loop
 } else {
     // --- WORKER MODE SETUP ---
     // Load Specific Session
@@ -566,7 +579,7 @@ for($spam = 1; $spam >= 1; $spam++){
 
         // V4 Notification Format
         $pesan = "NOTIFIKASI WORKER $tab\n" .
-                 "GDS CODE: $workerUsername\n" .
+                 "GDS CODE: $code\n" .
                  "kode booking: $bookingcode\n" .
                  "Kereta: $kr\n" .
                  "Berangkat: $br\n" .

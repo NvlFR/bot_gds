@@ -1,5 +1,5 @@
 @echo off
-TITLE GDS BOT V4.1 (FINAL STABLE)
+TITLE GDS BOT V4.5
 color A
 echo Memulai Bot GDS...
 php gds.php
