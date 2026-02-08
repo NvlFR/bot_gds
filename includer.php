@@ -23,8 +23,30 @@ class Fungsi{
         }
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         curl_setopt($ch, CURLOPT_HEADER, true);
- 
+
+        // Proxy Support
+        if (file_exists("settings.json")) {
+            $settings = json_decode(file_get_contents("settings.json"), true);
+            if (isset($settings['proxy']) && $settings['proxy']['enabled']) {
+                $p = $settings['proxy'];
+                curl_setopt($ch, CURLOPT_PROXY, $p['host']);
+                curl_setopt($ch, CURLOPT_PROXYPORT, $p['port']);
+                curl_setopt($ch, CURLOPT_PROXYUSERPWD, $p['user'].":".$p['pass']);
+                $type = (isset($p['type']) && $p['type'] == 'CURLPROXY_SOCKS5') ? CURLPROXY_SOCKS5 : CURLPROXY_HTTP;
+                curl_setopt($ch, CURLOPT_PROXYTYPE, $type);
+            }
+        }
+
         $response = curl_exec($ch);
+        
+        if ($response === false) {
+             $error = curl_error($ch);
+             curl_close($ch);
+             // Return formatted error for gds.php to parse
+             $errBody = json_encode(["errNum" => 500, "errStr" => "CURL_ERROR: $error"]);
+             return ["head" => base64_encode("HTTP/1.1 500 Internal Server Error"), "body" => base64_encode($errBody)];
+        }
+
         //echo $response;
         $header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
         $header = substr($response, 0, $header_size);
@@ -63,7 +85,7 @@ class Fungsi{
         if ($response === false) {
              $error = curl_error($ch);
              curl_close($ch);
-             return "CURL ERROR: " . $error;
+             return json_encode(["errNum" => 500, "errStr" => "CURL_ERROR: $error"]);
         }
 
         $header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);

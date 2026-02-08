@@ -149,7 +149,12 @@ if (!$isWorker) {
     // 1. ACCOUNT MANAGER LOOP
     while(true){ // Outer Wrapper Loop to allow returning to Account Manager
     while (true) {
-        echo "\n{$Ungu}=== ACCOUNT MANAGER ==={$Putih}\n";
+        $settingsData = json_decode(@file_get_contents("settings.json"), true);
+        $pEnabled = $settingsData['proxy']['enabled'] ?? false;
+        $pStatusText = $pEnabled ? "{$Hijau}ON{$Putih}" : "{$Merah}OFF{$Putih}";
+
+        echo "\nProxy Status: $pStatusText\n";
+        echo "{$Ungu}=== ACCOUNT MANAGER ==={$Putih}\n";
         echo "Pilih Akun:\n";
         foreach ($accounts as $idx => $acc) {
             $num = $idx + 1;
@@ -159,6 +164,7 @@ if (!$isWorker) {
         $resetIdx = count($accounts) + 2;
         echo "{$newIdx}. Tambah Akun Baru\n";
         echo "{$Merah}{$resetIdx}. Reset Semua Akun{$Putih}\n";
+        echo "\n[T] Setting Proxy\n";
         
         echo "{$Putih}Pilihan :: {$Kuning}";
         $pilih = trim(fgets(STDIN));
@@ -176,6 +182,34 @@ if (!$isWorker) {
                     unlink($cf);
                 }
                 echo "{$Hijau}Semua akun & sesi berhasil dihapus (Logot Server + Local).{$Putih}\n";
+            }
+            continue;
+        } elseif (strtoupper($pilih) === 'T') {
+            // Settings Menu
+            while (true) {
+                $settings = json_decode(file_get_contents("settings.json"), true);
+                $status = $settings['proxy']['enabled'] ? "{$Hijau}ENABLED{$Putih}" : "{$Merah}DISABLED{$Putih}";
+                echo "\n{$Ungu}=== PROXY SETTINGS ==={$Putih}\n";
+                echo "Status: $status\n";
+                echo "1. Toggle Proxy (ON/OFF)\n";
+                echo "2. Update Proxy Details\n";
+                echo "3. Kembali\n";
+                $pS = get_input("Pilihan: ");
+                if ($pS == 1) {
+                    $settings['proxy']['enabled'] = !$settings['proxy']['enabled'];
+                    file_put_contents("settings.json", json_encode($settings, JSON_PRETTY_PRINT));
+                } elseif ($pS == 2) {
+                    $settings['proxy']['host'] = get_input("Host Proxy: ");
+                    $settings['proxy']['port'] = (int)get_input("Port Proxy: ", "number");
+                    $settings['proxy']['user'] = get_input("Username Proxy: ");
+                    $settings['proxy']['pass'] = get_input("Password Proxy: ");
+                    $t = get_input("Type (1: HTTP, 2: SOCKS5): ", "number");
+                    $settings['proxy']['type'] = ($t == 2) ? "CURLPROXY_SOCKS5" : "CURLPROXY_HTTP";
+                    $settings['proxy']['enabled'] = true;
+                    file_put_contents("settings.json", json_encode($settings, JSON_PRETTY_PRINT));
+                } else {
+                    break;
+                }
             }
             continue;
         } elseif ($pilih == $newIdx) {
@@ -538,7 +572,11 @@ for($spam = 1; $spam >= 1; $spam++){
 		echo "{$Putih}[".date("H:i:s")."] status:$Merah Tidak ada kursi tersedia,mengulang spam$Putih\n";
 		sleep(1); // Default wait 1s if full
 		continue;
-	}elseif(strpos($order, "Maximum booking per minute reached") !== false){
+	}elseif(isset($parsedOrder['errNum']) && $parsedOrder['errNum'] == 10){
+        echo "{$Putih}[".date("H:i:s")."] status:{$Kuning} Limit API GDS (500 req/min)! Menunggu 125 detik...{$Putih}\n";
+        Fungsi::timer(125); // Use Fungsi::timer for countdown visual if available, or just sleep
+        continue;
+    }elseif(strpos($order, "Maximum booking per minute reached") !== false){
         echo "{$Putih}[".date("H:i:s")."] status:$Kuning Rate Limit Server! Cooling down 10s...$Putih\n";
         sleep(10);
         continue;
@@ -717,19 +755,16 @@ function signin($username,$password, $retry = 0){
 function carikereta($stKeberangkatan,$stTujuan,$tgKeberangkatan,$jmDewasa,$jmAnak){
 	global $host,$cookie,$Putih,$Merah,$Kuning,$Hijau;
     
-    // Use array for safe encoding - MATCHING V1 PARAMS
-    $params = [
-        'origin' => $stKeberangkatan,
-        'destination' => $stTujuan,
-        'departureDate' => $tgKeberangkatan,
-        'returnDate' => '',
-        'returnStatus' => 0,
-        'adultQuantity' => $jmDewasa,
-        'infantQuantity' => $jmAnak
-    ];
-    $postData = http_build_query($params);
+    // Fetch CSRF Token for Search
+    $csrfData = getCsrfToken();
+    $csrfToken = $csrfData['token'];
+    $initialCookie = $csrfData['cookie'];
+    if(!$cookie) $cookie = $initialCookie;
 
-	$request = Fungsi::curl2(headers(true,$cookie),"$host/transaction/booking-rail/get-rails",false, $postData);
+    // Use ORIGINAL DD/MM/YYYY format
+    $payload = "origin=$stKeberangkatan&destination=$stTujuan&departureDate=$tgKeberangkatan&returnDate=&returnStatus=0&adultQuantity=$jmDewasa&infantQuantity=$jmAnak";
+
+	$request = Fungsi::curl2(headers(true,$cookie,$csrfToken),"$host/transaction/booking-rail/get-rails",false, $payload);
     
     // Debugging API Response
     $parsedData = Fungsi::parse($request);
@@ -737,12 +772,14 @@ function carikereta($stKeberangkatan,$stTujuan,$tgKeberangkatan,$jmDewasa,$jmAna
     // CRITICAL FIX: Distinguish between Valid Error (errNum=1) and Session Failure
     if (!$parsedData) {
         echo "{$Putih}[API ERROR] Response Raw/Null (Non-JSON).{$Putih}\n";
+        file_put_contents('search_error_rails.log', $request);
         return null;
     }
 
     // Check for Logic Errors (e.g. Empty Params)
     if (isset($parsedData['errNum']) && $parsedData['errNum'] != 0) {
         echo "{$Merah}Gagal Cari Kereta: " . json_encode($parsedData['errStr']) . "{$Putih}\n";
+        file_put_contents('search_error_rails.log', $request);
         return null;
     }
 
@@ -753,25 +790,20 @@ function carikereta($stKeberangkatan,$stTujuan,$tgKeberangkatan,$jmDewasa,$jmAna
 
 	$transporterId = $parsedData['data'][0]['ID'];
 	if($transporterId == null){
-		file_put_contents('transporterid.log',$request);
-		echo "{$Merah}transporterId tidak ditemukan,script dihentikan untuk mencegah error,log tersimpan di tranporterid.log$Putih\n";
+		file_put_contents('search_error_rails.log',$request);
+		echo "{$Merah}transporterId tidak ditemukan,script dihentikan untuk mencegah error,log tersimpan di search_error_rails.log$Putih\n";
 		exit;
 	}
 
     // Second Call: Get Schedule
-    $params2 = [
-        'origin' => $stKeberangkatan,
-        'destination' => $stTujuan,
-        'departureDate' => $tgKeberangkatan,
-        'adultQuantity' => $jmDewasa,
-        'infantQuantity' => $jmAnak,
-        'transporterId' => $transporterId
-    ];
-	$request = Fungsi::curl2(headers(true,$cookie),"$host/transaction/booking-rail/get-schedule-from-rail",false, http_build_query($params2));
+    $payload2 = "origin=$stKeberangkatan&destination=$stTujuan&departureDate=$tgKeberangkatan&adultQuantity=$jmDewasa&infantQuantity=$jmAnak&transporterId=$transporterId";
+
+	$request = Fungsi::curl2(headers(true,$cookie,$csrfToken),"$host/transaction/booking-rail/get-schedule-from-rail",false, $payload2);
 	$json = Fungsi::parse($request);
-	$errortest = $json['errStr'];
+	$errortest = isset($json['errStr']) ? $json['errStr'] : null;
 	if($errortest != null){
 		echo "{$Putih}Error :$Merah $errortest\n";
+        file_put_contents('search_error_schedule.log', $request);
 		return null;
 	}
 	return $json['schedule'];

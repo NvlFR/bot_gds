@@ -1,10 +1,13 @@
+HTTP/1.1 200 OK
+RAY_ID: -8536134710180041373
+
 HTTP/1.1 302 Found
 Server: nginx
-Date: Sat, 07 Feb 2026 15:45:48 GMT
+Date: Sun, 08 Feb 2026 23:43:43 GMT
 Content-Type: text/html; charset=UTF-8
 Transfer-Encoding: chunked
 Connection: keep-alive
-Set-Cookie: GDS=5eeb66ef8e1b89fd69e08d0dce5b6f8b; path=/; secure; HttpOnly
+Set-Cookie: GDS=c861e4e6b9b1d1e511e7926dceeb619a; path=/; secure; HttpOnly
 Expires: Thu, 19 Nov 1981 08:52:00 GMT
 Cache-Control: no-store, no-cache, must-revalidate
 Pragma: no-cache
